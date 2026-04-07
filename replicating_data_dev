@@ -1,0 +1,28 @@
+#replicate a prod dataset in dev
+
+SELECT column_name, data_type, character_maximum_length
+FROM information_schema.columns
+WHERE table_schema = 'schema'
+AND table_name = 'table'
+ORDER BY ordinal_position;
+
+# DESC (or DESCRIBE) does the same thing — just a shorter 
+# information_schema.columns is More detailed — can filter, join, sort
+# AWS/Redshift world — information_schema.columns is the go-to
+
+
+# Synthetic Data Generation — Column Type vs Strategy
+
+| Column Type | Strategy | Method |
+|---|---|---|
+| Surrogate key | Sequential increment | `range(0, N)` |
+| Business key | Fake but match real format | `prefix + lpad(id)` |
+| Categorical | Weighted random from value list | `random.choices(vals, weights)` |
+| Free text | Faker — realistic but fake | `Faker().name()` |
+| Numeric / date | Random within MIN–MAX | `id % max` / `date_add` |
+| Sparse / nullable | Inject NULLs at real rate | `when(id % 20 == 0, None)` |
+| Composite | Join multiple values with separator | `concat_ws("\|", v1, v2)` |
+| Derived | Compute from other columns | `year(date_col)` |
+
+
+
